@@ -1,0 +1,9 @@
+LOST & FOUND MANAGEMENT SYSTEM — REACT + JAVA SPRING BOOT
+
+1) Install Java 17+, Maven 3.9+, Node.js 20+, and MySQL (optional; H2 is default).
+2) Backend: open a terminal in backend/ and run: mvn spring-boot:run
+3) Frontend: open another terminal in frontend/ and run: npm install, then npm run dev
+4) Open the URL printed by Vite (usually http://localhost:5173).
+5) To create an administrator, set ADMIN_SETUP_KEY in the backend terminal before starting it, then follow README.md.
+
+Keep your original Flask ZIP/database as a backup until you have run the test checklist on your computer.
