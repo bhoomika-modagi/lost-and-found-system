@@ -1,83 +1,137 @@
-# Lost & Found Management System — React + Java Spring Boot
+<div align="center">
 
-This is a React/Spring Boot conversion of the uploaded Lost & Found Flask project. It includes the React UI, Java REST API, JPA models/repositories, file uploads, authentication, smart matching, claim workflows and admin APIs. The original stylesheet is carried forward as a styling reference and the UI retains the navy/purple visual direction.
+# 🔍 Lost & Found Management System
+### **Full-Stack Campus & Community Item Recovery Platform**
 
-## Stack
-- Frontend: React 18, Vite, JavaScript, Lucide icons
-- Backend: Java 17+, Spring Boot 3.4, Spring Web, Spring Security password encoder, Spring Data JPA
-- Database: H2 file database by default for simple local startup; MySQL can be configured
-- Uploaded images: `backend/uploads/` by default
+*A full-stack web application built with **Java 17, Spring Boot 3.4, and React 18** that streamlines reporting, searching, smart matching, and claiming lost or found items through dedicated User and Admin workflows.*
 
-## Prerequisites
-Install Java 17 or newer, Maven 3.9 or newer, and Node.js 20 or newer. The first dependency installation requires an internet connection.
+<p>
+  <img src="https://img.shields.io/badge/Java_17+-Spring_Boot_3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/React_18-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Spring_Security-Bearer_Auth-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white" alt="Spring Security" />
+  <img src="https://img.shields.io/badge/Database-H2_%7C_MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="Database" />
+</p>
 
-## Run on Windows (PowerShell)
-### 1. Backend
-```powershell
+[🔄 Recovery Workflow](#-recovery-workflow) • [✨ Core Features](#-core-features) • [🚀 Quick Start](#-quick-start) • [🔌 API Reference](#-api-reference)
+
+</div>
+
+---
+
+### 🔄 Recovery Workflow
+
+| Step | Stage | Action & System Behavior |
+| :---: | :--- | :--- |
+| **1** | **📝 Report Item** | User submits a Lost or Found listing with category, location, date, and description. |
+| **2** | **📸 Upload Photo** | Item image is uploaded via Spring Boot multipart API and stored under `backend/uploads/`. |
+| **3** | **🤖 Smart Matching** | System queries keywords, categories, and locations (`/api/matches`) to surface potential pairs. |
+| **4** | **📩 Submit Claim** | Claimant submits an ownership request with verification details on a matching item. |
+| **5** | **🛡️ Admin Decision** | Administrator reviews the claim in `/api/admin/overview` and approves or rejects it. |
+| **6** | **✅ Item Recovered** | Item and claim statuses update automatically, closing the recovery loop. |
+
+---
+
+### ✨ Core Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>👤 User Portal</h3>
+      <ul>
+        <li><b>Lost & Found Reporting:</b> Create structured lost or found item listings with category, location, date, and description.</li>
+        <li><b>Multipart Photo Uploads:</b> Attach item images persisted directly via Spring Boot (<code>backend/uploads/</code>).</li>
+        <li><b>Smart Matching & Search:</b> Query items by keyword (<code>q</code>), type, category, status, and location, plus automated match suggestions.</li>
+        <li><b>Claim Lifecycle:</b> Submit ownership claims on found items, track pending decisions, or cancel active claims.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ Admin & Security Layer</h3>
+      <ul>
+        <li><b>Admin Overview & Decisions:</b> Review incoming ownership claims, approve or reject matches, and moderate listings.</li>
+        <li><b>Analytics & Dashboard Stats:</b> Track platform recovery rates, item counts, and claim metrics via dedicated analytics endpoints.</li>
+        <li><b>Spring Security & Login Auditing:</b> Password hashing via Spring Security, Bearer token sessions, and login activity tracking.</li>
+        <li><b>Protected Admin Provisioning:</b> Secure one-time admin creation guarded by <code>ADMIN_SETUP_KEY</code> and <code>X-Setup-Key</code> headers.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+### 🛠️ Tech Stack & Architecture
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite, JavaScript (ES6+), Lucide Icons, Responsive CSS |
+| **Backend** | Java 17+, Spring Boot 3.4, Spring Web, Spring Data JPA, Spring Security |
+| **Database** | Embedded H2 file database (zero-setup default) or configurable MySQL |
+| **Storage & Auth** | Multipart file uploads (`backend/uploads/`), Bearer token authentication |
+
+---
+
+### 🚀 Quick Start
+
+**Prerequisites:** Java 17+, Maven 3.9+, and Node.js 20+.
+
+#### 1️⃣ Start the Spring Boot Backend (`http://localhost:8080`)
+<pre>
 cd backend
 mvn spring-boot:run
-```
-The API runs at `http://localhost:8080`. H2 data is stored under `backend/data/`.
+</pre>
+*Uses an embedded H2 database under `backend/data/` by default. To use MySQL instead, set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` environment variables before starting.*
 
-### 2. Frontend (new terminal)
-```powershell
+#### 2️⃣ Start the React Frontend (`http://localhost:5173`)
+<pre>
 cd frontend
 npm install
 npm run dev
-```
-Open the Vite URL printed in the terminal, usually `http://localhost:5173`.
+</pre>
 
-## Create an administrator securely
-Registration creates a normal user. To enable the local admin setup endpoint, set a one-time setup key before starting the backend:
-```powershell
-$env:ADMIN_SETUP_KEY = "replace-this-with-a-long-random-key"
-cd backend
-mvn spring-boot:run
-```
-In another terminal, replace the sample values and use the same key:
-```powershell
-$body = @{ name = "Project Admin"; email = "admin@example.com"; password = "Choose-A-Strong-Password-123" } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/admin/create-admin -Headers @{ "X-Setup-Key" = "replace-this-with-a-long-random-key" } -ContentType "application/json" -Body $body
-```
-If you have already created a normal user with that email, use a different email for the admin account. Do not expose the setup key or leave this endpoint enabled in a public deployment.
+#### 3️⃣ Provision an Admin Account (Optional)
+Start the backend with `ADMIN_SETUP_KEY` set, then send a `POST` request to `/api/admin/create-admin` with the matching `X-Setup-Key` header and `{ "name", "email", "password" }` JSON payload.
 
-## Configure MySQL (optional)
-Create a database named `lost_found` in MySQL, then set these environment variables before starting the backend:
-```text
-DB_URL=jdbc:mysql://localhost:3306/lost_found
-DB_USERNAME=your_mysql_user
-DB_PASSWORD=your_mysql_password
-DB_DRIVER=com.mysql.cj.jdbc.Driver
-```
-H2 is the default, so MySQL is not required for local evaluation.
+---
 
-## API routes
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
-- `PUT /api/auth/profile`
-- `GET /api/items` (supports `q`, `type`, `category`, `status`, `location`), `GET /api/items/{id}`
-- `POST /api/items` (multipart; requires Bearer token), `PUT /api/items/{id}`, `POST /api/items/{id}/close`
-- `GET /api/matches`
-- `POST /api/items/{id}/claims`, `GET /api/claims/mine`, `POST /api/claims/{id}/cancel`
-- `GET /api/admin/overview`, `POST /api/admin/claims/{id}/decision`, `DELETE /api/admin/items/{id}`
-- `GET /api/analytics`, `GET /api/dashboard/stats`
-- `POST /api/admin/create-admin` (requires `ADMIN_SETUP_KEY` and `X-Setup-Key`)
-- `GET /api/health`
+### 🔌 API Reference
 
-## Important migration notes
-- The uploaded ZIP did not include your live populated SQLite database, so user accounts and existing reports from the running Flask app are not automatically migrated. Keep your original project and its database.
-- The bearer sessions are held in backend memory and expire when the backend process restarts. This is appropriate for a local student project baseline, not a production identity system.
-- The React app uses the Java API at `http://localhost:8080/api`.
-- The API and frontend source are provided; dependency installation/build and end-to-end behavior must be verified on your machine because the build tools/dependency downloads were unavailable in this environment. Do not replace your working Flask project until you complete the checklist below.
+<details>
+<summary><b>Click to expand all REST API endpoints</b></summary>
+<br/>
 
-## Local test checklist
-1. Run `mvn spring-boot:run` and confirm `http://localhost:8080/api/health` returns `status: ok`.
-2. Run `npm install` and `npm run build` from `frontend/`; resolve any dependency/build error before demoing.
-3. Register a regular user and sign out/sign in.
-4. Create Lost and Found reports with and without images; confirm photos load after refresh.
-5. Search and filter reports; edit and close a report as its owner.
-6. Create a second user and submit a claim on another user's Found report.
-7. Create an admin using the setup endpoint; approve/reject a pending claim and confirm statuses update.
-8. Check admin overview, analytics, profile settings, claim cancellation, and permission boundaries.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register a new user account |
+| `POST` | `/api/auth/login` | Authenticate user and receive Bearer token |
+| `GET` | `/api/auth/me` | Fetch current authenticated user profile |
+| `POST` | `/api/auth/logout` | Invalidate current user session |
+| `PUT` | `/api/auth/profile` | Update user profile details |
+| `GET` | `/api/items` | Search & filter items (`q`, `type`, `category`, `status`, `location`) |
+| `GET` | `/api/items/{id}` | Retrieve full item details |
+| `POST` | `/api/items` | Create a new Lost/Found item report (multipart photo upload) |
+| `PUT` | `/api/items/{id}` | Update an existing item report |
+| `POST` | `/api/items/{id}/close` | Mark an item listing as closed/resolved |
+| `GET` | `/api/matches` | Fetch smart-matched lost and found item pairs |
+| `POST` | `/api/items/{id}/claims` | Submit an ownership claim on a found item |
+| `GET` | `/api/claims/mine` | List claims submitted by the authenticated user |
+| `POST` | `/api/claims/{id}/cancel` | Cancel a pending ownership claim |
+| `GET` | `/api/admin/overview` | Fetch admin dashboard metrics and pending claims |
+| `POST` | `/api/admin/claims/{id}/decision` | Approve or reject an ownership claim |
+| `DELETE` | `/api/admin/items/{id}` | Remove an item listing (Admin) |
+| `GET` | `/api/analytics` & `/api/dashboard/stats` | Retrieve platform recovery analytics and summary statistics |
+| `POST` | `/api/admin/create-admin` | Provision an admin account (requires `X-Setup-Key`) |
+| `GET` | `/api/health` | Backend health check endpoint |
 
-## Scope and honest status
-This package is a source-code conversion baseline designed around the uploaded project, not a certified 1:1 migration. The original CSS has been included, but React uses converted markup, so pixel-identical UI parity must be visually checked. The provided ZIP did not contain the populated local database. The dependency install timed out in the build environment, so I cannot truthfully claim a successful full build or end-to-end test from here.
+</details>
+
+---
+
+<div align="center">
+
+### 👩‍💻 Built by **Bhoomika Modagi**
+*Final-Year B.E. Computer Science & Engineering (2027) • Akshaya Institute of Technology, Tumkuru*
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/bhoomika-modagi)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/bhoomika-modagi)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:bhoomikamodagi26@gmail.com)
+
+</div>
